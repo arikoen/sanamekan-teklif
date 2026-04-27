@@ -1,0 +1,62 @@
+[
+  {
+    "no": "Menü 1",
+    "fiyat": "135 € + KDV",
+    "kurslar": [
+      ["Meze", "Feriye Klasikleri — ahtapotlu deniz börülcesi, ızgara tarhunlu enginar, etli mercimek köftesi, muhammara, tahinli humus, köz patlıcanlı mutebbel, kabak çiçeği dolması"],
+      ["Ara Sıcak", "Yaban Mantarlı Erişte — sote mantar, taze kekik, lor peyniri, ceviz"],
+      ["Ana Yemek", "Dana Kürek — kısık ateşte pişirilmiş dana kürek, pancarlı arpa şehriye, Fransız fasulyesi, tane hardallı et sos"],
+      ["Tatlı", "Fındıklı Çikolatalı Puding — fındık crumble, bitter çikolata, fındık kreması"]
+    ]
+  },
+  {
+    "no": "Menü 2",
+    "fiyat": "140 € + KDV",
+    "kurslar": [
+      ["Başlangıç", "Izgara Enginar — bakla ezmesi, keçi loru, havuç turşusu, nar taneleri, sızma zeytinyağı"],
+      ["Ara Sıcak", "Köz Patlıcanlı Hingel Mantı — yoğurt, kapari, cevizli yanık tereyağ"],
+      ["Ana Yemek", "Fırında Somon — ratatouille sebze, tatlı patates püresi, kaparili limonlu krem"],
+      ["Tatlı", "Yoğun Çikolatalı Mousse Pasta — vanilyalı çırpılmış krema, çilek"]
+    ]
+  },
+  {
+    "no": "Menü 3",
+    "fiyat": "145 € + KDV",
+    "kurslar": [
+      ["Meze", "Feriye Klasikleri — ahtapotlu deniz börülcesi, ızgara tarhunlu enginar, etli mercimek köftesi, muhammara, tahinli humus, köz patlıcanlı mutebbel, kabak çiçeği dolması"],
+      ["Ara Sıcak", "Bal Kabaklı Ravioli — fırınlanmış kiraz domates, kapari, peynir kreması"],
+      ["Ana Yemek", "Deniz Levreği — zencefilli havuç kreması, maş fasulyesi ve siyah mercimek salatası, bebek roka"],
+      ["Tatlı", "Biberiyeli Çikolatalı Çilekli Mousse — çilekli dondurma"]
+    ]
+  },
+  {
+    "no": "Menü 4",
+    "fiyat": "150 € + KDV",
+    "kurslar": [
+      ["Başlangıç", "Manda Sütünden Taze Peynir 'Burrata' — renkli cherry domatesler, taze fesleğen, micro yeşillikler, soğuk sıkım zeytinyağı, yıllandırılmış balzamik"],
+      ["Ara Sıcak", "Kuşkonmazlı ve Yaban Mantarlı Kiş — mihaliç peyniri, füme domates sos"],
+      ["Ana Yemek", "Kuzu Kol — düşük ısıda 14 saat pişirilmiş kuzu kol tandır, isli patlıcan kreması, tereyağında sotelenmiş yabani mantarlar, biberiyeli yoğun kuzu jus"],
+      ["Tatlı", "Custard Kremalı Profiterol — misket limonlu beyaz çikolata parçaları, karadut sosu"]
+    ]
+  },
+  {
+    "no": "Menü 5",
+    "fiyat": "155 € + KDV",
+    "kurslar": [
+      ["Başlangıç", "Kürlenmiş Somon — narenciye aromalı aioli, olgun avokado, ekşi krema ve mikro yeşillikler"],
+      ["Ara Sıcak", "Deniz Mahsülleri Arpa Şehriye — karides, ahtapot, levrek, kalamar"],
+      ["Ana Yemek", "Dana Kaburga — ağır ateşte pişirilmiş dana kaburga, taze bahartlı patates püresi, mini mevsim sebzeleri, kemik iliği sos"],
+      ["Tatlı", "Havuç Dilim Baklava — kesme Maraş dondurması"]
+    ]
+  },
+  {
+    "no": "Menü 6",
+    "fiyat": "160 € + KDV",
+    "kurslar": [
+      ["Başlangıç", "Mavi Kuyruk Karides — siyah sarımsak aioli, somon havyarı, bebek havuç, roka"],
+      ["Ara Sıcak", "Deniz Mahsülleri Arpa Şehriye — karides, ahtapot, levrek, kalamar"],
+      ["Ana Yemek", "Bütün Pişmiş Bonfile — taze kekikli körpe patates, fırınlanmış kırmızı soğan, dijon hardal"],
+      ["Tatlı", "Kestaneli Frambuazlı Pannacotta — kestane kreması, beyaz çikolata, frambuaz"]
+    ]
+  }
+]

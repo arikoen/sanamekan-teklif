@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanamekan — Teklif Editörü</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --orange: #f47e43;
+    --orange-light: #fef3ec;
+    --dark: #1a1a1a;
+    --mid: #555;
+    --light: #999;
+    --cream: #f5efe6;
+    --rule: #e0dbd4;
+    --white: #ffffff;
+    --radius: 10px;
+    --shadow: 0 2px 20px rgba(0,0,0,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f0ebe4;
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--dark);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-logo {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--orange);
+    letter-spacing: 2px;
+  }
+  .topbar-sub { font-size: 12px; color: #888; margin-top: 2px; }
+
+  .btn-generate {
+    background: var(--orange);
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-generate:hover { background: #e06d32; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(244,126,67,0.4); }
+  .btn-generate:active { transform: translateY(0); }
+  .btn-generate svg { width: 16px; height: 16px; }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 24px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 24px;
+  }
+
+  /* ── PANEL ── */
+  .panel {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .panel-header-dot {
+    width: 8px; height: 8px;
+    background: var(--orange);
+    border-radius: 50%;
+  }
+  .panel-header h2 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--dark);
+  }
+
+  .panel-body { padding: 20px; }
+
+  /* ── FORM ── */
+  .form-section {
+    margin-bottom: 24px;
+  }
+  .form-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--orange);
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--orange-light);
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-grid.cols-1 { grid-template-columns: 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--mid);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .field input, .field select, .field textarea {
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--dark);
+    background: var(--white);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(244,126,67,0.1);
+  }
+  .field textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+
+  /* Checkbox toggle */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--cream);
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+  .toggle-label { font-size: 13px; font-weight: 500; }
+  .toggle-sub { font-size: 11px; color: var(--light); }
+  .toggle {
+    position: relative;
+    width: 42px; height: 24px;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #ddd;
+    border-radius: 24px;
+    transition: 0.2s;
+  }
+  .toggle-slider:before {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    left: 3px; top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  .toggle input:checked + .toggle-slider { background: var(--orange); }
+  .toggle input:checked + .toggle-slider:before { transform: translateX(18px); }
+
+  /* Menü selector */
+  .menu-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .menu-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--rule);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: white;
+  }
+  .menu-option:hover { border-color: var(--orange); background: var(--orange-light); }
+  .menu-option.selected { border-color: var(--orange); background: var(--orange-light); }
+  .menu-option input[type=radio] { accent-color: var(--orange); width: 15px; height: 15px; }
+  .menu-option-info { flex: 1; }
+  .menu-option-name { font-size: 13px; font-weight: 600; }
+  .menu-option-detail { font-size: 11px; color: var(--mid); margin-top: 2px; }
+  .menu-option-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--orange);
+    white-space: nowrap;
+  }
+
+  /* Fotoğraf upload */
+  .photo-upload-area {
+    border: 2px dashed var(--rule);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .photo-upload-area:hover { border-color: var(--orange); background: var(--orange-light); }
+  .photo-upload-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-icon { font-size: 28px; margin-bottom: 6px; }
+  .upload-text { font-size: 12px; color: var(--mid); }
+  .upload-text strong { color: var(--orange); }
+
+  .photo-thumbs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .photo-thumb {
+    aspect-ratio: 4/3;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    background: var(--cream);
+  }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-thumb .remove-btn {
+    position: absolute;
+    top: 4px; right: 4px;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    font-size: 11px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── PREVIEW ── */
+  .preview-wrap {
+    position: sticky;
+    top: 80px;
+  }
+
+  .preview-frame {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 32px 36px;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 600px;
+    overflow: hidden;
+  }
+
+  /* PDF Preview styles */
+  .pdf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 4px;
+  }
+  .pdf-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 600; color: var(--orange); }
+  .pdf-logo { font-size: 18px; font-weight: 700; color: var(--orange); letter-spacing: 2px; }
+  .pdf-meta { font-size: 11px; color: var(--mid); margin-bottom: 4px; }
+  .pdf-rule { height: 2px; background: var(--orange); margin: 6px 0 16px; border-radius: 2px; }
+  .pdf-rule-thin { height: 1px; background: var(--rule); margin: 10px 0; }
+
+  .pdf-photos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .pdf-photos img { width: 100%; height: 120px; object-fit: cover; border-radius: 6px; }
+  .pdf-photo-placeholder {
+    background: var(--cream);
+    border-radius: 6px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--light);
+    border: 1px dashed var(--rule);
+  }
+  .pdf-caption { font-size: 9px; color: var(--light); text-align: center; margin-bottom: 10px; font-style: italic; }
+
+  .pdf-section-title {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--orange);
+    margin: 12px 0 4px;
+  }
+  .pdf-section-rule { height: 1px; background: var(--orange); margin-bottom: 8px; opacity: 0.6; }
+
+  .pdf-info-table { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 4px; }
+  .pdf-info-table tr:nth-child(odd) { background: white; }
+  .pdf-info-table tr:nth-child(even) { background: var(--cream); }
+  .pdf-info-table td { padding: 4px 8px; }
+  .pdf-info-table td:first-child { font-weight: 600; width: 35%; }
+
+  .pdf-price-table { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 6px; }
+  .pdf-price-table thead tr { background: var(--dark); color: white; }
+  .pdf-price-table thead td { padding: 5px 8px; font-weight: 600; font-size: 9px; text-transform: uppercase; }
+  .pdf-price-table tbody tr:nth-child(odd) { background: white; }
+  .pdf-price-table tbody tr:nth-child(even) { background: var(--cream); }
+  .pdf-price-table tbody td { padding: 4px 8px; }
+  .pdf-price-table .right { text-align: right; font-weight: 600; }
+
+  .pdf-menu-block { margin-bottom: 8px; }
+  .pdf-menu-header {
+    display: flex;
+    justify-content: space-between;
+    background: var(--cream);
+    padding: 5px 8px;
+    border-top: 2px solid var(--orange);
+    border-radius: 0 0 4px 4px;
+  }
+  .pdf-menu-header-name { font-size: 11px; font-weight: 700; color: var(--orange); }
+  .pdf-menu-header-price { font-size: 11px; font-weight: 700; color: var(--dark); }
+  .pdf-menu-row { display: grid; grid-template-columns: 80px 1fr; font-size: 9px; padding: 3px 8px; }
+  .pdf-menu-row:nth-child(odd) { background: white; }
+  .pdf-menu-row:nth-child(even) { background: #fdf9f5; }
+  .pdf-menu-row-label { font-weight: 600; }
+
+  .pdf-footer-rule { height: 1px; background: var(--orange); margin: 12px 0 6px; }
+  .pdf-footer-note { font-size: 8px; color: var(--light); text-align: center; line-height: 1.6; font-style: italic; margin-bottom: 6px; }
+  .pdf-footer { font-size: 9px; font-weight: 600; text-align: center; color: var(--dark); }
+
+  .link-preview { color: #1a56db; font-size: 10px; text-decoration: underline; }
+
+  /* Status bar */
+  .status-bar {
+    background: var(--dark);
+    color: #888;
+    font-size: 11px;
+    padding: 8px 20px;
+    text-align: center;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 200;
+    display: none;
+  }
+  .status-bar.show { display: block; }
+  .status-bar span { color: var(--orange); }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .preview-wrap { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div>
+    <div class="topbar-logo">SANAMEKAN</div>
+    <div class="topbar-sub">Teklif Editörü</div>
+  </div>
+  <button class="btn-generate" onclick="generatePDF()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+    </svg>
+    PDF İndir
+  </button>
+</div>
+
+<div class="layout">
+
+  <!-- ── SOL PANEL: FORM ── -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-header-dot"></div>
+      <h2>Teklif Bilgileri</h2>
+    </div>
+    <div class="panel-body">
+
+      <!-- Müşteri -->
+      <div class="form-section">
+        <div class="form-section-title">Müşteri Bilgileri</div>
+        <div class="form-grid cols-1">
+          <div class="field">
+            <label>Sayın (Ad Soyad / Firma)</label>
+            <input type="text" id="musteri_adi" value="Ari Koen" oninput="updatePreview()" placeholder="Ad Soyad">
+          </div>
+        </div>
+        <div class="form-grid" style="margin-top:10px">
+          <div class="field">
+            <label>Firma Adı</label>
+            <input type="text" id="firma" value="TOFAŞ" oninput="updatePreview()" placeholder="Firma">
+          </div>
+          <div class="field">
+            <label>Teklif Tarihi</label>
+            <input type="text" id="teklif_tarihi" value="27.04.2026" oninput="updatePreview()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Etkinlik -->
+      <div class="form-section">
+        <div class="form-section-title">Etkinlik Detayları</div>
+        <div class="form-grid cols-1">
+          <div class="field">
+            <label>Mekan / Salon Adı</label>
+            <input type="text" id="mekan" value="Feriye Sarayı – Rıhtım ve Cam Salon" oninput="updatePreview()">
+          </div>
+        </div>
+        <div class="form-grid" style="margin-top:10px">
+          <div class="field">
+            <label>Etkinlik Türü</label>
+            <input type="text" id="etkinlik_turu" value="Gala Yemeği" oninput="updatePreview()">
+          </div>
+          <div class="field">
+            <label>Kişi Sayısı</label>
+            <input type="text" id="kisi" value="400 – 450 kişi" oninput="updatePreview()">
+          </div>
+        </div>
+        <div class="form-grid" style="margin-top:10px">
+          <div class="field">
+            <label>Tarih</label>
+            <input type="text" id="tarih" value="16 Haziran 2026, Salı" oninput="updatePreview()">
+          </div>
+          <div class="field">
+            <label>Saat</label>
+            <input type="text" id="saat" value="19:00 – 23:00" oninput="updatePreview()">
+          </div>
+        </div>
+        <div class="form-grid cols-1" style="margin-top:10px">
+          <div class="field">
+            <label>Mekan Fotoğraflar Linki</label>
+            <input type="text" id="fotograf_link" value="https://photos.app.goo.gl/8R3fZusNuJVots7A7" oninput="updatePreview()">
+          </div>
+        </div>
+        <div class="form-grid cols-1" style="margin-top:10px">
+          <div class="field">
+            <label>Mekan Tanıtım Metni</label>
+            <textarea id="tanitim" oninput="updatePreview()">İstanbul'un en ikonik simgelerini manzarasında bir araya getiren Feriye Sarayı, 100 yılı aşkın süredir Boğaz kıyısında konumlanmaktadır.</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menü Seçimi -->
+      <div class="form-section">
+        <div class="form-section-title">Menü Seçimi</div>
+        <div class="menu-selector" id="menu-selector">
+          <!-- JS ile doldurulacak -->
+        </div>
+      </div>
+
+      <!-- Opsiyonlar -->
+      <div class="form-section">
+        <div class="form-section-title">Opsiyonlar</div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Premium İçki Paketi</div>
+            <div class="toggle-sub">Kişi başı +50 € + KDV</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="premium_icki" onchange="updatePreview()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Buşon Ücreti Uygula</div>
+            <div class="toggle-sub">Şişe başı 25 € + KDV</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="busson" onchange="updatePreview()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Otopark / Vale</div>
+            <div class="toggle-sub">750 TL / 1.200 TL (büyük araç)</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="otopark" checked onchange="updatePreview()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Fotoğraf Yükleme -->
+      <div class="form-section">
+        <div class="form-section-title">Mekan Fotoğrafları (PDF için)</div>
+        <div class="photo-upload-area" id="upload-area">
+          <input type="file" accept="image/*" multiple onchange="handlePhotos(event)">
+          <div class="upload-icon">🖼️</div>
+          <div class="upload-text">Fotoğraf sürükle veya <strong>tıkla seç</strong></div>
+          <div class="upload-text" style="margin-top:4px; font-size:10px">Max 3 fotoğraf · JPG, PNG</div>
+        </div>
+        <div class="photo-thumbs" id="photo-thumbs"></div>
+      </div>
+
+      <!-- Ek Notlar -->
+      <div class="form-section">
+        <div class="form-section-title">Ek Notlar (opsiyonel)</div>
+        <div class="field">
+          <textarea id="ek_not" placeholder="Müşteriye özel not eklemek isterseniz..." oninput="updatePreview()" style="min-height:60px"></textarea>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── SAĞ PANEL: PREVIEW ── -->
+  <div class="preview-wrap">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-header-dot"></div>
+        <h2>Önizleme</h2>
+      </div>
+      <div class="panel-body" style="padding:0">
+        <div class="preview-frame" id="preview-frame">
+          <!-- JS ile doldurulacak -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="status-bar" id="status-bar">
+  <span id="status-text">PDF hazırlanıyor...</span>
+</div>
+
+<script>
+// ── MENÜ VERİSİ ───────────────────────────────────────────────────────────────
+const MENUS = [
+  {
+    no: "Menü 1", fiyat: "135 € + KDV", secili: false,
+    kurslar: [
+      ["Meze", "Feriye Klasikleri — ahtapotlu deniz börülcesi, ızgara tarhunlu enginar, etli mercimek köftesi, muhammara, tahinli humus, köz patlıcanlı mutebbel, kabak çiçeği dolması"],
+      ["Ara Sıcak", "Yaban Mantarlı Erişte — sote mantar, taze kekik, lor peyniri, ceviz"],
+      ["Ana Yemek", "Dana Kürek — kısık ateşte pişirilmiş dana kürek, pancarlı arpa şehriye, Fransız fasulyesi, tane hardallı et sos"],
+      ["Tatlı", "Fındıklı Çikolatalı Puding — fındık crumble, bitter çikolata, fındık kreması"],
+    ]
+  },
+  {
+    no: "Menü 2", fiyat: "140 € + KDV", secili: false,
+    kurslar: [
+      ["Başlangıç", "Izgara Enginar — bakla ezmesi, keçi loru, havuç turşusu, nar taneleri, sızma zeytinyağı"],
+      ["Ara Sıcak", "Köz Patlıcanlı Hingel Mantı — yoğurt, kapari, cevizli yanık tereyağ"],
+      ["Ana Yemek", "Fırında Somon — ratatouille sebze, tatlı patates püresi, kaparili limonlu krem"],
+      ["Tatlı", "Yoğun Çikolatalı Mousse Pasta — vanilyalı çırpılmış krema, çilek"],
+    ]
+  },
+  {
+    no: "Menü 3", fiyat: "145 € + KDV", secili: false,
+    kurslar: [
+      ["Meze", "Feriye Klasikleri — ahtapotlu deniz börülcesi, ızgara tarhunlu enginar, etli mercimek köftesi, muhammara, tahinli humus, köz patlıcanlı mutebbel, kabak çiçeği dolması"],
+      ["Ara Sıcak", "Bal Kabaklı Ravioli — fırınlanmış kiraz domates, kapari, peynir kreması"],
+      ["Ana Yemek", "Deniz Levreği — zencefilli havuç kreması, maş fasulyesi ve siyah mercimek salatası, bebek roka"],
+      ["Tatlı", "Biberiyeli Çikolatalı Çilekli Mousse — çilekli dondurma"],
+    ]
+  },
+  {
+    no: "Menü 4", fiyat: "150 € + KDV", secili: false,
+    kurslar: [
+      ["Başlangıç", "Manda Sütünden Taze Peynir 'Burrata' — renkli cherry domatesler, taze fesleğen, micro yeşillikler, soğuk sıkım zeytinyağı, yıllandırılmış balzamik"],
+      ["Ara Sıcak", "Kuşkonmazlı ve Yaban Mantarlı Kiş — mihaliç peyniri, füme domates sos"],
+      ["Ana Yemek", "Kuzu Kol — düşük ısıda 14 saat pişirilmiş kuzu kol tandır, isli patlıcan kreması, tereyağında sotelenmiş yabani mantarlar, biberiyeli yoğun kuzu jus"],
+      ["Tatlı", "Custard Kremalı Profiterol — misket limonlu beyaz çikolata parçaları, karadut sosu"],
+    ]
+  },
+  {
+    no: "Menü 5", fiyat: "155 € + KDV", secili: false,
+    kurslar: [
+      ["Başlangıç", "Kürlenmiş Somon — narenciye aromalı aioli, olgun avokado, ekşi krema ve mikro yeşillikler"],
+      ["Ara Sıcak", "Deniz Mahsülleri Arpa Şehriye — karides, ahtapot, levrek, kalamar"],
+      ["Ana Yemek", "Dana Kaburga — ağır ateşte pişirilmiş dana kaburga, taze bahartlı patates püresi, mini mevsim sebzeleri, kemik iliği sos"],
+      ["Tatlı", "Havuç Dilim Baklava — kesme Maraş dondurması"],
+    ]
+  },
+  {
+    no: "Menü 6", fiyat: "160 € + KDV", secili: false,
+    kurslar: [
+      ["Başlangıç", "Mavi Kuyruk Karides — siyah sarımsak aioli, somon havyarı, bebek havuç, roka"],
+      ["Ara Sıcak", "Deniz Mahsülleri Arpa Şehriye — karides, ahtapot, levrek, kalamar"],
+      ["Ana Yemek", "Bütün Pişmiş Bonfile — taze kekikli körpe patates, fırınlanmış kırmızı soğan, dijon hardal"],
+      ["Tatlı", "Kestaneli Frambuazlı Pannacotta — kestane kreması, beyaz çikolata, frambuaz"],
+    ]
+  },
+];
+
+let selectedMenu = 0;
+let uploadedPhotos = []; // {dataUrl, name}
+
+// ── MENÜ SELECTOR DOLDUR ─────────────────────────────────────────────────────
+function buildMenuSelector() {
+  const container = document.getElementById('menu-selector');
+  container.innerHTML = MENUS.map((m, i) => `
+    <label class="menu-option ${i === selectedMenu ? 'selected' : ''}" onclick="selectMenu(${i})">
+      <input type="radio" name="menu" value="${i}" ${i === selectedMenu ? 'checked' : ''}>
+      <div class="menu-option-info">
+        <div class="menu-option-name">${m.no}</div>
+        <div class="menu-option-detail">${m.kurslar[2][1].split('—')[0].trim()}</div>
+      </div>
+      <div class="menu-option-price">${m.fiyat}</div>
+    </label>
+  `).join('');
+}
+
+function selectMenu(i) {
+  selectedMenu = i;
+  buildMenuSelector();
+  updatePreview();
+}
+
+// ── FOTOĞRAF YÜKLEMESİ ───────────────────────────────────────────────────────
+function handlePhotos(event) {
+  const files = Array.from(event.target.files).slice(0, 3 - uploadedPhotos.length);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      if (uploadedPhotos.length < 3) {
+        uploadedPhotos.push({ dataUrl: e.target.result, name: file.name });
+        renderThumbs();
+        updatePreview();
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function removePhoto(i) {
+  uploadedPhotos.splice(i, 1);
+  renderThumbs();
+  updatePreview();
+}
+
+function renderThumbs() {
+  const c = document.getElementById('photo-thumbs');
+  c.innerHTML = uploadedPhotos.map((p, i) => `
+    <div class="photo-thumb">
+      <img src="${p.dataUrl}" alt="">
+      <button class="remove-btn" onclick="removePhoto(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+// ── PREVIEW GÜNCELLE ─────────────────────────────────────────────────────────
+function val(id) { return document.getElementById(id)?.value || ''; }
+function checked(id) { return document.getElementById(id)?.checked || false; }
+
+function updatePreview() {
+  const menu = MENUS[selectedMenu];
+  const hasPremium = checked('premium_icki');
+  const hasBusson = checked('busson');
+  const hasOtopark = checked('otopark');
+  const ekNot = val('ek_not');
+
+  // Photos
+  let photosHtml = '';
+  if (uploadedPhotos.length > 0) {
+    photosHtml = `<div class="pdf-photos">
+      ${uploadedPhotos.slice(0,2).map(p => `<img src="${p.dataUrl}">`).join('')}
+      ${uploadedPhotos.length < 2 ? '<div class="pdf-photo-placeholder">Fotoğraf yükleyin</div>' : ''}
+    </div>
+    <div class="pdf-caption">${val('mekan')} · İstanbul</div>`;
+  } else {
+    photosHtml = `<div class="pdf-photos">
+      <div class="pdf-photo-placeholder">📷 Fotoğraf 1</div>
+      <div class="pdf-photo-placeholder">📷 Fotoğraf 2</div>
+    </div>
+    <div class="pdf-caption">${val('mekan')}</div>`;
+  }
+
+  // Fiyat satırları
+  const fiyatRows = [
+    ['Alan Kira Bedeli', '400 kişi garantisinde alan kirası alınmaz', 'Dahil'],
+    ['Karşılama Kokteyli', 'Limitsiz içki, kanepeler, kruditeler', 'Dahil'],
+    ['Gala Yemeği (kişi başı)', `${menu.no} seçimi`, menu.fiyat],
+    ['Standart İçki Paketi', 'Doluca Şarap, Yeni Rakı, Jameson, Absolut, Malfy Gin, Efes', 'Dahil'],
+    ['Servis Bedeli', 'Talep edilmemektedir', 'Dahil'],
+  ];
+  if (hasPremium) fiyatRows.push(['Premium İçki Paketi', 'Sarafin/Egeo Şarap, Chivas Regal, Absolut Elyx, Codigo Blanco', '+50 € / kişi + KDV']);
+  if (hasBusson) fiyatRows.push(['Buşon Ücreti', 'Tekel bandrollü ithal içki getirilmesi halinde', '25 € / şişe + KDV']);
+  if (hasOtopark) fiyatRows.push(['Otopark / Vale', 'Normal: 750 TL · Büyük araç: 1.200 TL', '750 / 1.200 TL']);
+
+  const fiyatHtml = fiyatRows.map((r, i) => `
+    <tr>
+      <td style="font-weight:600">${r[0]}</td>
+      <td>${r[1]}</td>
+      <td class="right">${r[2]}</td>
+    </tr>
+  `).join('');
+
+  // Menü kurslar
+  const kursHtml = menu.kurslar.map((k, i) => `
+    <div class="pdf-menu-row" style="background:${i%2===0?'white':'#fdf9f5'}">
+      <div class="pdf-menu-row-label">${k[0]}</div>
+      <div>${k[1]}</div>
+    </div>
+  `).join('');
+
+  const fotLink = val('fotograf_link');
+  const ekNotHtml = ekNot ? `
+    <div class="pdf-section-title">Özel Not</div>
+    <div class="pdf-section-rule"></div>
+    <div style="font-size:10px;color:#555;padding:6px 8px;background:#fef3ec;border-radius:6px;border-left:3px solid #f47e43">${ekNot}</div>
+  ` : '';
+
+  document.getElementById('preview-frame').innerHTML = `
+    <div class="pdf-header">
+      <div class="pdf-title">Mekan Kiralama Teklifi</div>
+      <div class="pdf-logo">SANAMEKAN</div>
+    </div>
+    <div class="pdf-meta">Sayın ${val('musteri_adi')} · ${val('firma')} · ${val('teklif_tarihi')}</div>
+    <div class="pdf-rule"></div>
+
+    ${photosHtml}
+
+    <div class="pdf-section-title">Mekan Hakkında</div>
+    <div class="pdf-section-rule"></div>
+    <div style="font-size:10px;color:#555;margin-bottom:6px;line-height:1.6">${val('tanitim')}</div>
+    ${fotLink ? `<div class="link-preview">📷 Mekan Detaylı Fotoğraflar: ${fotLink}</div>` : ''}
+
+    <div class="pdf-section-title">Etkinlik Bilgileri</div>
+    <div class="pdf-section-rule"></div>
+    <table class="pdf-info-table">
+      <tr><td>Müşteri</td><td>${val('firma')}</td></tr>
+      <tr><td>Etkinlik</td><td>${val('etkinlik_turu')}</td></tr>
+      <tr><td>Mekan / Salon</td><td>${val('mekan')}</td></tr>
+      <tr><td>Tarih</td><td>${val('tarih')}</td></tr>
+      <tr><td>Saat</td><td>${val('saat')}</td></tr>
+      <tr><td>Kişi Sayısı</td><td>${val('kisi')}</td></tr>
+    </table>
+
+    <div class="pdf-section-title">Fiyatlandırma</div>
+    <div class="pdf-section-rule"></div>
+    <table class="pdf-price-table">
+      <thead><tr><td>Hizmet Kalemi</td><td>Açıklama</td><td class="right">Fiyat</td></tr></thead>
+      <tbody>${fiyatHtml}</tbody>
+    </table>
+
+    <div class="pdf-section-title">Seçilen Menü</div>
+    <div class="pdf-section-rule"></div>
+    <div class="pdf-menu-block">
+      <div class="pdf-menu-header">
+        <div class="pdf-menu-header-name">${menu.no}</div>
+        <div class="pdf-menu-header-price">${menu.fiyat}</div>
+      </div>
+      ${kursHtml}
+      <div style="font-size:9px;color:#999;font-style:italic;text-align:center;padding:5px">* Detaylı menü bilgisi ve nihai seçim ayrıca paylaşılacaktır.</div>
+    </div>
+
+    ${ekNotHtml}
+
+    <div class="pdf-rule-thin"></div>
+    <div class="pdf-footer-note">Rezervasyon yazılı konfirmasyona istinaden mekanın müsaitliğine bağlıdır. · Fiyatlara KDV dahil değildir.<br>Döviz tekliflerinde ödeme günü TCMB gösterge kuru esas alınır. · Teklifimiz 7 gün süre ile geçerlidir.</div>
+    <div class="pdf-footer-rule"></div>
+    <div class="pdf-footer">Sanamekan Organizasyon Danışmanlık ve Ticaret A.Ş. · Acente Belge No: 18178</div>
+  `;
+}
+
+// ── PDF İNDİR — Server-side (Flask) ──────────────────────────────────────────
+async function generatePDF() {
+  const status = document.getElementById('status-bar');
+  const statusText = document.getElementById('status-text');
+  statusText.innerHTML = 'PDF hazırlanıyor...';
+  status.classList.add('show');
+
+  const payload = {
+    musteri_adi:   val('musteri_adi'),
+    firma:         val('firma'),
+    teklif_tarihi: val('teklif_tarihi'),
+    mekan:         val('mekan'),
+    etkinlik_turu: val('etkinlik_turu'),
+    kisi:          val('kisi'),
+    tarih:         val('tarih'),
+    saat:          val('saat'),
+    fotograf_link: val('fotograf_link'),
+    tanitim:       val('tanitim'),
+    menu_index:    selectedMenu,
+    premium_icki:  checked('premium_icki'),
+    busson:        checked('busson'),
+    otopark:       checked('otopark'),
+    ek_not:        val('ek_not'),
+    photos:        uploadedPhotos.map(p => p.dataUrl),
+  };
+
+  try {
+    const res = await fetch('/api/generate-pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) throw new Error('Sunucu hatası');
+
+    const blob = await res.blob();
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = `Sanamekan_Teklif_${payload.musteri_adi.replace(/\s/g,'_')}.pdf`;
+    a.click();
+    URL.revokeObjectURL(url);
+    statusText.innerHTML = '<span>PDF indirildi!</span>';
+    setTimeout(() => status.classList.remove('show'), 2000);
+
+  } catch(e) {
+    statusText.innerHTML = 'Hata: ' + e.message;
+    setTimeout(() => status.classList.remove('show'), 3000);
+  }
+}
+
+// ── İLK YÜKLEME ──────────────────────────────────────────────────────────────
+buildMenuSelector();
+updatePreview();
+</script>
+</body>
+</html>
