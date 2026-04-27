@@ -90,14 +90,14 @@
   /* ── MEKAN SEÇİCİ ── */
   .mekan-cards {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
     margin-bottom: 24px;
   }
   .mekan-card {
     border: 2px solid var(--rule);
     border-radius: 10px;
-    padding: 12px 14px;
+    padding: 10px 8px;
     cursor: pointer;
     transition: all 0.15s;
     background: white;
@@ -105,9 +105,18 @@
   }
   .mekan-card:hover   { border-color: var(--orange); background: var(--orange-light); }
   .mekan-card.selected { border-color: var(--orange); background: var(--orange-light); }
-  .mekan-card-icon    { font-size: 22px; margin-bottom: 4px; }
-  .mekan-card-name    { font-size: 12px; font-weight: 700; color: var(--dark); line-height: 1.3; }
-  .mekan-card-sub     { font-size: 10px; color: var(--light); margin-top: 2px; }
+  .mekan-card-icon    { font-size: 18px; margin-bottom: 3px; }
+  .mekan-card-name    { font-size: 11px; font-weight: 700; color: var(--dark); line-height: 1.3; }
+  .mekan-card-sub     { font-size: 9px; color: var(--light); margin-top: 2px; }
+
+  /* Boho fiyat özeti kutusu */
+  .boho-toplam {
+    background: var(--dark); color: white; border-radius: 8px;
+    padding: 12px 16px; margin-top: 12px; display: flex;
+    justify-content: space-between; align-items: center;
+  }
+  .boho-toplam-label { font-size: 11px; color: #aaa; }
+  .boho-toplam-value { font-size: 16px; font-weight: 700; color: var(--orange); }
 
   /* ── FORM ── */
   .form-section { margin-bottom: 24px; }
@@ -304,6 +313,11 @@
             <div class="mekan-card-name">Sait Halim Paşa Yalısı</div>
             <div class="mekan-card-sub">Harem Bahçe & Clement's</div>
           </div>
+          <div class="mekan-card" data-id="boho_bosphorus" onclick="switchMekan('boho_bosphorus')">
+            <div class="mekan-card-icon">🌿</div>
+            <div class="mekan-card-name">Boho Bosphorus</div>
+            <div class="mekan-card-sub">Boğaz Rıhtımı</div>
+          </div>
         </div>
       </div>
 
@@ -422,6 +436,64 @@
         </div>
       </div>
 
+      <!-- Etkinlik Detayları - Boho -->
+      <div class="form-section boho-only" style="display:none">
+        <div class="form-section-title">Etkinlik Detayları</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Etkinlik Türü</label>
+            <input type="text" id="etkinlik_turu_boho" value="Özel Davet" oninput="onInput()">
+          </div>
+          <div class="field">
+            <label>Kişi Sayısı</label>
+            <input type="number" id="kisi_sayi_boho" value="15" min="1" max="50" oninput="onInput()">
+          </div>
+        </div>
+        <div class="form-grid" style="margin-top:10px">
+          <div class="field">
+            <label>Tarih</label>
+            <input type="text" id="tarih_boho" value="" oninput="onInput()">
+          </div>
+          <div class="field">
+            <label>Saat</label>
+            <input type="text" id="saat_boho" value="16:00 – 22:00" oninput="onInput()">
+          </div>
+        </div>
+        <div class="form-grid cols-1" style="margin-top:10px">
+          <div class="field">
+            <label>Mekan Fotoğraflar Linki</label>
+            <input type="text" id="fotograf_link_boho" value="https://photos.app.goo.gl/7xmegkmi4Lp3ShSb9" oninput="onInput()">
+          </div>
+        </div>
+        <div class="form-grid cols-1" style="margin-top:10px">
+          <div class="field">
+            <label>Mekan Tanıtım Metni</label>
+            <textarea id="tanitim_boho" oninput="onInput()">Boğaz kıyısında, yalı içerisinde yer alan Boho Bosphorus, 50 kişiye kadar açık alan rıhtımı ve 20 kişiye kadar iç mekânıyla özel etkinlikler için eşsiz bir atmosfer sunmaktadır.</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hizmet Kalemleri - Boho -->
+      <div class="form-section boho-only" style="display:none">
+        <div class="form-section-title">Hizmet Kalemleri</div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Finger Food Standart I</div><div class="toggle-sub">45 € / kişi</div></div>
+          <label class="toggle"><input type="checkbox" id="finger_food_boho" onchange="onInput()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Alkolsüz İçecek Paketi</div><div class="toggle-sub">30 € / kişi — çay, kahve, limonata, ice tea</div></div>
+          <label class="toggle"><input type="checkbox" id="icki_paketi_boho" onchange="onInput()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Ses Sistemi & Projeksiyon</div><div class="toggle-sub">300 € sabit paket</div></div>
+          <label class="toggle"><input type="checkbox" id="ses_paketi_boho" onchange="onInput()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="boho-toplam">
+          <div class="boho-toplam-label">Genel Toplam (KDV Hariç)</div>
+          <div class="boho-toplam-value" id="boho-toplam-display">3.080,0 € + KDV</div>
+        </div>
+      </div>
+
       <!-- Menü Seçimi (Feriye) -->
       <div class="form-section feriye-only">
         <div class="form-section-title">Menü Seçimi</div>
@@ -533,9 +605,11 @@ function switchMekan(id) {
     el.style.display = id === 'feriye' ? '' : 'none');
   document.querySelectorAll('.shpy-only').forEach(el =>
     el.style.display = id === 'shpy' ? '' : 'none');
+  document.querySelectorAll('.boho-only').forEach(el =>
+    el.style.display = id === 'boho_bosphorus' ? '' : 'none');
 
-  document.getElementById('preview-title').textContent =
-    id === 'feriye' ? 'Önizleme — Feriye Sarayı' : 'Önizleme — Sait Halim Paşa Yalısı';
+  const titles = { feriye: 'Önizleme — Feriye Sarayı', shpy: 'Önizleme — Sait Halim Paşa Yalısı', boho_bosphorus: 'Önizleme — Boho Bosphorus' };
+  document.getElementById('preview-title').textContent = titles[id] || 'Önizleme';
 
   loadFormState(id);
   if (id === 'feriye') buildMenuSelector();
@@ -565,7 +639,7 @@ function saveFormState(id) {
       otopark:       checked('otopark'),
       ek_not:        val('ek_not'),
     };
-  } else {
+  } else if (id === 'shpy') {
     state = {
       alan_shpy:          val('alan_shpy'),
       etkinlik_turu_shpy: val('etkinlik_turu_shpy'),
@@ -579,6 +653,19 @@ function saveFormState(id) {
       vale:               checked('vale'),
       after_party:        checked('after_party'),
       busson_shpy:        checked('busson_shpy'),
+      ek_not:             val('ek_not'),
+    };
+  } else {  // boho_bosphorus
+    state = {
+      etkinlik_turu_boho: val('etkinlik_turu_boho'),
+      kisi_sayi_boho:     val('kisi_sayi_boho'),
+      tarih_boho:         val('tarih_boho'),
+      saat_boho:          val('saat_boho'),
+      fotograf_link_boho: val('fotograf_link_boho'),
+      tanitim_boho:       val('tanitim_boho'),
+      finger_food_boho:   checked('finger_food_boho'),
+      icki_paketi_boho:   checked('icki_paketi_boho'),
+      ses_paketi_boho:    checked('ses_paketi_boho'),
       ek_not:             val('ek_not'),
     };
   }
@@ -610,7 +697,7 @@ function loadFormState(id) {
     setChk('busson',       s.busson       ?? false);
     setChk('otopark',      s.otopark      ?? true);
     set('ek_not', s.ek_not ?? '');
-  } else {
+  } else if (id === 'shpy') {
     set('alan_shpy',          s.alan_shpy          ?? 'Harem Bahçe');
     set('etkinlik_turu_shpy', s.etkinlik_turu_shpy ?? 'Akşam Yemeği Daveti');
     set('kisi_shpy',          s.kisi_shpy          ?? '450 kişi');
@@ -623,6 +710,17 @@ function loadFormState(id) {
     setChk('vale',        s.vale        ?? false);
     setChk('after_party', s.after_party ?? false);
     setChk('busson_shpy', s.busson_shpy ?? false);
+    set('ek_not', s.ek_not ?? '');
+  } else { // boho_bosphorus
+    set('etkinlik_turu_boho', s.etkinlik_turu_boho ?? 'Özel Davet');
+    set('kisi_sayi_boho',     s.kisi_sayi_boho     ?? '15');
+    set('tarih_boho',         s.tarih_boho         ?? '');
+    set('saat_boho',          s.saat_boho          ?? '16:00 – 22:00');
+    set('fotograf_link_boho', s.fotograf_link_boho ?? (mekan.fotograf_link || ''));
+    set('tanitim_boho',       s.tanitim_boho       ?? (mekan.tanitim       || ''));
+    setChk('finger_food_boho', s.finger_food_boho ?? false);
+    setChk('icki_paketi_boho', s.icki_paketi_boho ?? false);
+    setChk('ses_paketi_boho',  s.ses_paketi_boho  ?? false);
     set('ek_not', s.ek_not ?? '');
   }
 }
@@ -684,7 +782,9 @@ function onInput() { saveFormState(currentMekan); updatePreview(); }
 
 // ── PREVIEW ───────────────────────────────────────────────────────────────────
 function updatePreview() {
-  currentMekan === 'feriye' ? updatePreviewFeriye() : updatePreviewShpy();
+  if (currentMekan === 'feriye') updatePreviewFeriye();
+  else if (currentMekan === 'shpy') updatePreviewShpy();
+  else updatePreviewBoho();
 }
 
 function photosHtml(mekanAd) {
@@ -838,6 +938,98 @@ function updatePreviewShpy() {
     <div class="pdf-footer">Sanamekan Organizasyon Danışmanlık ve Ticaret A.Ş. · Acente Belge No: 18178</div>`;
 }
 
+function updatePreviewBoho() {
+  const mekan     = MEKANLAR.boho_bosphorus || {};
+  const kisi      = parseInt(val('kisi_sayi_boho') || '15', 10);
+  const ff        = checked('finger_food_boho');
+  const icki      = checked('icki_paketi_boho');
+  const ses       = checked('ses_paketi_boho');
+  const fotLink   = val('fotograf_link_boho');
+  const ekNot     = val('ek_not');
+
+  const MEKAN_BEDELI = 2800;
+  const FF_BIRIM     = 45;
+  const ICKI_BIRIM   = 30;
+  const SES_BEDEL    = 300;
+
+  const ffToplam    = ff    ? kisi * FF_BIRIM   : 0;
+  const ickiToplam  = icki  ? kisi * ICKI_BIRIM : 0;
+  const sesBedel    = ses   ? SES_BEDEL         : 0;
+  const araToplam   = MEKAN_BEDELI + ffToplam + ickiToplam + sesBedel;
+  const servis      = araToplam * 0.10;
+  const genelToplam = araToplam + servis;
+
+  const fmt = n => n.toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+  // live toplam kutusu güncelle
+  const toplamEl = document.getElementById('boho-toplam-display');
+  if (toplamEl) toplamEl.textContent = `${fmt(genelToplam)} € + KDV`;
+
+  const fiyatRows = [['Mekan Bedeli', 'Rıhtım kullanımı (tüm gün)', `${fmt(MEKAN_BEDELI)} €`]];
+  if (ff)   fiyatRows.push(['Finger Food Standart I', `${kisi} kişi × ${FF_BIRIM} €`, `${fmt(ffToplam)} €`]);
+  if (icki) fiyatRows.push(['Alkolsüz İçecek Paketi', `${kisi} kişi × ${ICKI_BIRIM} €`, `${fmt(ickiToplam)} €`]);
+  if (ses)  fiyatRows.push(['Ses Sistemi & Projeksiyon', 'Sabit paket', `${fmt(SES_BEDEL)} €`]);
+  fiyatRows.push(['Servis Bedeli', '%10 servis', `${fmt(servis)} €`]);
+  fiyatRows.push(['GENEL TOPLAM', 'KDV hariç', `${fmt(genelToplam)} €`]);
+
+  // finger food menü
+  const ffData = mekan.finger_food || {};
+  let ffHtml = '';
+  if (ff) {
+    const kategoriler = [
+      { ad: 'Soğuklar', items: ffData.soguklar || [] },
+      { ad: 'Sıcaklar', items: ffData.sicaklar || [] },
+      { ad: 'Tatlılar', items: ffData.tatlilar || [] },
+    ];
+    ffHtml = `<div class="pdf-section-title">Finger Food Menüsü</div><div class="pdf-section-rule"></div>`;
+    kategoriler.forEach(k => {
+      if (k.items.length) {
+        ffHtml += `<div style="font-size:9px;font-weight:700;color:var(--orange);margin:4px 0 2px">${k.ad}</div>`;
+        ffHtml += k.items.map(item => `<div style="font-size:9px;color:#555;padding:1px 8px">• ${item}</div>`).join('');
+      }
+    });
+  }
+
+  // şartlar
+  const sartlar = mekan.sartlar || [];
+  const sartlarHtml = sartlar.length ? `
+    <div class="pdf-section-title">Özel Koşullar</div><div class="pdf-section-rule"></div>
+    <div class="pdf-notlar">${sartlar.map(s => `<p>${s}</p>`).join('')}</div>` : '';
+
+  document.getElementById('preview-frame').innerHTML = `
+    <div class="pdf-header">
+      <div class="pdf-title">Mekan Kiralama Teklifi</div>
+      <div class="pdf-logo">SANAMEKAN</div>
+    </div>
+    <div class="pdf-meta">Sayın ${val('musteri_adi')} · ${val('firma')} · ${val('teklif_tarihi')}</div>
+    <div class="pdf-rule"></div>
+    ${photosHtml('Boho Bosphorus')}
+    <div class="pdf-section-title">Mekan Hakkında</div><div class="pdf-section-rule"></div>
+    <div style="font-size:10px;color:#555;margin-bottom:6px;line-height:1.6">${val('tanitim_boho')}</div>
+    ${fotLink ? `<div class="link-preview">📷 ${fotLink}</div>` : ''}
+    <div class="pdf-section-title">Etkinlik Bilgileri</div><div class="pdf-section-rule"></div>
+    <table class="pdf-info-table">
+      <tr><td>Müşteri</td><td>${val('firma')}</td></tr>
+      <tr><td>Etkinlik</td><td>${val('etkinlik_turu_boho')}</td></tr>
+      <tr><td>Mekan</td><td>Boho Bosphorus — Boğaz Rıhtımı</td></tr>
+      <tr><td>Tarih</td><td>${val('tarih_boho')}</td></tr>
+      <tr><td>Saat</td><td>${val('saat_boho')}</td></tr>
+      <tr><td>Kişi Sayısı</td><td>${kisi} kişi</td></tr>
+    </table>
+    <div class="pdf-section-title">Fiyatlandırma</div><div class="pdf-section-rule"></div>
+    <table class="pdf-price-table">
+      <thead><tr><td>Hizmet</td><td>Açıklama</td><td class="right">Fiyat</td></tr></thead>
+      <tbody>${fiyatRows.map((r,i) => `<tr style="${i===fiyatRows.length-1?'background:var(--dark);color:white;font-weight:700':''}"><td style="font-weight:600">${r[0]}</td><td>${r[1]}</td><td class="right">${r[2]}</td></tr>`).join('')}</tbody>
+    </table>
+    ${ffHtml}
+    ${sartlarHtml}
+    ${ekNot ? `<div style="margin-top:8px;font-size:10px;color:#555;padding:6px 8px;background:#fef3ec;border-radius:6px;border-left:3px solid #f47e43">${ekNot}</div>` : ''}
+    <div class="pdf-rule-thin"></div>
+    <div class="pdf-footer-note">Fiyatlar Euro cinsinden olup KDV dahil değildir. · Teklif 7 gün süre ile geçerlidir.</div>
+    <div class="pdf-footer-rule"></div>
+    <div class="pdf-footer">Sanamekan Organizasyon Danışmanlık ve Ticaret A.Ş. · Acente Belge No: 18178</div>`;
+}
+
 // ── PDF ÜRETİMİ ───────────────────────────────────────────────────────────────
 async function generatePDF() {
   const status     = document.getElementById('status-bar');
@@ -866,7 +1058,7 @@ async function generatePDF() {
       ek_not:        val('ek_not'),
       photos:        uploadedPhotos.map(p => p.dataUrl),
     };
-  } else {
+  } else if (currentMekan === 'shpy') {
     const kokteyl = val('saat_kokteyl');
     const yemek   = val('saat_yemek');
     payload = {
@@ -889,6 +1081,25 @@ async function generatePDF() {
       busson:             checked('busson_shpy'),
       ek_not:             val('ek_not'),
       photos:             uploadedPhotos.map(p => p.dataUrl),
+    };
+  } else { // boho_bosphorus
+    payload = {
+      mekan_id:      'boho_bosphorus',
+      musteri_adi:   val('musteri_adi'),
+      firma:         val('firma'),
+      teklif_tarihi: val('teklif_tarihi'),
+      etkinlik_turu: val('etkinlik_turu_boho'),
+      kisi:          val('kisi_sayi_boho'),
+      kisi_sayi:     parseInt(val('kisi_sayi_boho') || '15', 10),
+      tarih:         val('tarih_boho'),
+      saat:          val('saat_boho'),
+      tanitim:       val('tanitim_boho'),
+      fotograf_link: val('fotograf_link_boho'),
+      finger_food:   checked('finger_food_boho'),
+      icki_paketi:   checked('icki_paketi_boho'),
+      ses_paketi:    checked('ses_paketi_boho'),
+      ek_not:        val('ek_not'),
+      photos:        uploadedPhotos.map(p => p.dataUrl),
     };
   }
 
