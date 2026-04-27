@@ -8,6 +8,7 @@ from flask import Flask, render_template, request, send_file, jsonify
 import json, io, os, base64
 from generate_pdf_feriye import build_pdf as build_pdf_feriye
 from generate_pdf_shpy   import build_pdf as build_pdf_shpy
+from generate_pdf_boho   import build_pdf as build_pdf_boho
 
 app = Flask(__name__)
 
@@ -19,8 +20,9 @@ def _load_mekan(name):
         return json.load(f)
 
 MEKANLAR = {
-    "feriye": _load_mekan("feriye"),
-    "shpy":   _load_mekan("shpy"),
+    "feriye":          _load_mekan("feriye"),
+    "shpy":            _load_mekan("shpy"),
+    "boho_bosphorus":  _load_mekan("boho_bosphorus"),
 }
 
 @app.route("/")
@@ -73,6 +75,26 @@ def generate_pdf_endpoint():
         }
         pdf_bytes    = build_pdf_feriye(teklif)
         mekan_label  = "Feriye"
+
+    elif mekan_id == "boho_bosphorus":
+        teklif = {
+            **common,
+            "tanitim":           data.get("tanitim",      mekan["tanitim"]),
+            "fotograf_link":     data.get("fotograf_link", mekan["fotograf_link"]),
+            "kisi_sayi":         int(data.get("kisi_sayi", 15)),
+            "mekan_bedeli":      2800.0,
+            "finger_food":       data.get("finger_food",  False),
+            "finger_food_birim": 45.0,
+            "finger_food_data":  mekan.get("finger_food", {}),
+            "icki_paketi":       data.get("icki_paketi",  False),
+            "icki_birim":        30.0,
+            "icki_paketi_data":  mekan.get("icki_paketi", []),
+            "ses_paketi":        data.get("ses_paketi",   False),
+            "ses_bedeli":        300.0,
+            "sartlar":           mekan.get("sartlar", []),
+        }
+        pdf_bytes   = build_pdf_boho(teklif)
+        mekan_label = "Boho"
 
     else:  # shpy
         teklif = {

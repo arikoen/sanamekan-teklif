@@ -1,0 +1,52 @@
+{
+  "id": "boho_bosphorus",
+  "ad": "Boho Bosphorus",
+  "adres": "Boğaz Kenarında Yalı İçerisinde Özel Etkinlik Alanı",
+  "tanitim": "Boğaz kıyısında, yalı içerisinde yer alan Boho Bosphorus, 50 kişiye kadar açık alan rıhtımı ve 20 kişiye kadar iç mekânıyla özel etkinlikler için eşsiz bir atmosfer sunmaktadır.",
+  "fotograf_link": "https://photos.app.goo.gl/7xmegkmi4Lp3ShSb9",
+  "tip": "kalem",
+  "kalemler": [
+    {"ad": "Mekan Kiralama Bedeli", "fiyat": "2.800 €", "zorunlu": true},
+    {"ad": "Finger Food Standart I", "fiyat": "45 € / kişi", "zorunlu": false},
+    {"ad": "Alkolsüz İçecek Paketi", "fiyat": "30 € / kişi", "zorunlu": false},
+    {"ad": "Ses Sistemi & Projeksiyon Paketi", "fiyat": "300 €", "zorunlu": false},
+    {"ad": "Servis Ücreti", "fiyat": "%10", "zorunlu": true}
+  ],
+  "finger_food": {
+    "soguklar": [
+      "Ton Balıklı Nicoise Salatası",
+      "Tiftik Tavuk Sezar Salata",
+      "Fesleğenli Ricotta Kreması, Ekşi Maya Bites",
+      "Mini Mozzarella, Cherry Domates ve Pesto"
+    ],
+    "sicaklar": [
+      "Köfte & Domates Sos",
+      "Trüflü Parmesan Patates Kroket",
+      "Tavuk Şiş, Taze Baharlı Yoğurt Sos",
+      "Sebzeli Börek"
+    ],
+    "tatlilar": [
+      "Çikolatalı Kek & Krema",
+      "Fırınlanmış Elma & Tereyağlı Kurabiye Kıtırları"
+    ]
+  },
+  "icki_paketi": [
+    "Çay (Siyah ve Bitki Çayları)",
+    "Kahve (Türk Kahvesi, Espresso, Americano, Filtre)",
+    "Su, Soda, Meşrubat (Cola ve Meyve Suları)",
+    "Ev Yapımı Limonata",
+    "Ev Yapımı Ice Tea"
+  ],
+  "sartlar": [
+    "Ses düzeyi maksimum 65 desibel, müzik iç alanda ve 23:45'te kapanır.",
+    "Canlı müzik, mikrofon ve açık hava rıhtımında müzik kurulumuna izin verilmez.",
+    "Kurulum için etkinlik saatinden 3 saat önce yalıya giriş yapılabilir.",
+    "Bina dışına markalama ve görsel yapılmasına izin verilmez.",
+    "Net kişi sayısı etkinlikten en geç 72 saat önce bildirilmelidir.",
+    "İptal: 30 gün öncesine kadar ön ödemenin tümü, 15 gün öncesine kadar %50'si iade edilir.",
+    "Bina dışına park yasaktır; vale veya yakın otopark kullanılmalıdır."
+  ],
+  "odeme": "%50 ön ödeme rezervasyonda, kalan tutar etkinlikten 1 gün önce ödenir.",
+  "gecerlilik": "Teklifimiz 1 hafta süre ile geçerlidir.",
+  "kur_notu": "Döviz tekliflerinde ödeme günü TCMB gösterge kuru esas alınır."
+}
