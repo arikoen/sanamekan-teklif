@@ -1,0 +1,28 @@
+{
+  "id": "shpy",
+  "ad": "Sait Halim Paşa Yalısı",
+  "adres": "Köybaşı Caddesi No:83, Yeniköy / İstanbul",
+  "tanitim": "1863'ten bu yana İstanbul'un kalbinde yer alan Sait Halim Paşa Yalısı, Boğaz kıyısındaki tarihi konumuyla eşsiz bir etkinlik deneyimi sunmaktadır.",
+  "fotograf_link": "https://photos.app.goo.gl/vyuNpAEW6Tii8B238",
+  "tip": "paket",
+  "alanlar": [
+    {"ad": "Tüm Yalı", "hafta_sonu": "350 kişi", "hafta_ici": "250 kişi"},
+    {"ad": "Harem Bahçe", "hafta_sonu": "250 kişi", "hafta_ici": "150 kişi"},
+    {"ad": "Clement's Bahçe", "hafta_sonu": "150 kişi", "hafta_ici": "100 kişi"}
+  ],
+  "paket_fiyati": "9.800 TL + KDV",
+  "eski_fiyat": "10.650 TL + KDV",
+  "opsiyonlar": [
+    {"ad": "Truss Sistemi", "fiyat": "85.000 TL + %20 KDV"},
+    {"ad": "Vale", "fiyat": "500 TL / araç + %20 KDV"},
+    {"ad": "After Party (100 kişiye kadar)", "fiyat": "225.000 TL + %20 KDV"},
+    {"ad": "After Party (100+ kişi, kişi başı)", "fiyat": "2.250 TL + %20 KDV"},
+    {"ad": "Buşon Ücreti", "fiyat": "500 TL / şişe + KDV"}
+  ],
+  "notlar": [
+    "Alkolsüz davetlerde kişi başı 450 TL + KDV indirim uygulanacaktır.",
+    "Ambulans bulundurulması önerilir (tarafınızca organize edilecektir).",
+    "Jeneratör kiralanması önerilir (tarafınızca organize edilecektir).",
+    "Rezervasyon yazılı konfirmasyona istinaden müsaitliğe bağlı olarak gerçekleştirilecektir."
+  ]
+}
