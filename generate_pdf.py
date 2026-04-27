@@ -20,32 +20,31 @@ from reportlab.lib.enums import TA_LEFT, TA_RIGHT, TA_CENTER
 from PIL import Image as PILImage
 
 # ── FONTLAR ──────────────────────────────────────────────────────────────────
-# Arama sırası: 1) repo içi fonts/ klasörü  2) Linux sistem fontları
-_FONT_CANDIDATES = [
-    [
-        os.path.join(_DIR, "fonts", "DejaVuSans.ttf"),
-        os.path.join(_DIR, "fonts", "DejaVuSans-Bold.ttf"),
-        os.path.join(_DIR, "fonts", "DejaVuSans-Oblique.ttf"),
-    ],
-    [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf",
-    ],
-]
-
+# Render üzerinde çalışması için kesinleştirilmiş font yolu
 FONT_BODY, FONT_BOLD, FONT_ITALIC = "Helvetica", "Helvetica-Bold", "Helvetica-Oblique"
-for _paths in _FONT_CANDIDATES:
-    if all(os.path.exists(p) for p in _paths):
-        try:
-            pdfmetrics.registerFont(TTFont("Body",   _paths[0]))
-            pdfmetrics.registerFont(TTFont("Bold",   _paths[1]))
-            pdfmetrics.registerFont(TTFont("Italic", _paths[2]))
-            FONT_BODY, FONT_BOLD, FONT_ITALIC = "Body", "Bold", "Italic"
-            break
-        except Exception:
-            pass
 
+# Proje klasöründeki fonts klasörünün tam yolunu bulalım
+font_dir = os.path.join(_DIR, "fonts")
+
+# Font dosyalarımızın tam isimleri (Klasöründeki isimlerle birebir aynı olmalı)
+body_path = os.path.join(font_dir, "DejaVuSans.ttf")
+bold_path = os.path.join(font_dir, "DejaVuSans-Bold.ttf")
+italic_path = os.path.join(font_dir, "DejaVuSans-Oblique.ttf")
+
+# Fontları sisteme zorla tanıtıyoruz
+try:
+    if os.path.exists(body_path):
+        pdfmetrics.registerFont(TTFont("Body", body_path))
+        pdfmetrics.registerFont(TTFont("Bold", bold_path))
+        pdfmetrics.registerFont(TTFont("Italic", italic_path))
+        FONT_BODY, FONT_BOLD, FONT_ITALIC = "Body", "Bold", "Italic"
+        print("Fontlar basariyla yüklendi!")
+    else:
+        print(f"HATA: Font dosyasi bulunamadi! Aranan yol: {body_path}")
+except Exception as e:
+    print(f"Font yuklenirken hata olustu: {e}")
+
+# ─────────────────────────────────────────────────────────────────────────────
 # ── RENKLER ──────────────────────────────────────────────────────────────────
 ORANGE = colors.HexColor("#f47e43")
 DARK   = colors.HexColor("#1a1a1a")
