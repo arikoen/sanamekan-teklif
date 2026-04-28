@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanamekan — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #f47e43;
+    --dark: #1a1a1a;
+    --mid: #555;
+    --light: #999;
+    --cream: #f5efe6;
+    --rule: #e0dbd4;
+    --white: #fff;
+    --bg: #f0ebe4;
+    --success: #4a7c59;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--dark); min-height: 100vh; }
+
+  .topbar {
+    background: var(--dark); padding: 14px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar-logo { font-weight: 600; font-size: 16px; color: var(--orange); letter-spacing: 2px; }
+  .topbar-sub  { font-size: 11px; color: #888; margin-top: 2px; }
+  .topbar-nav  { display: flex; gap: 6px; }
+  .nav-btn {
+    font-size: 12px; padding: 6px 14px; border-radius: 7px;
+    border: 0.5px solid #444; background: transparent; color: #aaa;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; text-decoration: none;
+    display: inline-block; transition: all 0.15s;
+  }
+  .nav-btn:hover { border-color: var(--orange); color: var(--orange); }
+  .nav-btn.active { border-color: var(--orange); color: var(--orange); background: #f47e4315; }
+
+  .layout { display: grid; grid-template-columns: 220px 1fr; max-width: 1200px; margin: 28px auto; padding: 0 20px; gap: 20px; }
+
+  .sidebar { display: flex; flex-direction: column; gap: 6px; }
+  .sidebar-item {
+    padding: 10px 14px; border-radius: var(--radius); cursor: pointer;
+    font-size: 13px; font-weight: 500; color: var(--mid);
+    background: transparent; transition: all 0.15s; border: none;
+    text-align: left; font-family: 'DM Sans', sans-serif;
+  }
+  .sidebar-item:hover { background: var(--white); color: var(--dark); }
+  .sidebar-item.active { background: var(--white); color: var(--orange); border-left: 2px solid var(--orange); padding-left: 12px; }
+
+  .main { display: flex; flex-direction: column; gap: 20px; }
+
+  .card { background: var(--white); border-radius: var(--radius); border: 0.5px solid var(--rule); overflow: hidden; }
+  .card-header {
+    padding: 14px 20px; border-bottom: 0.5px solid var(--rule);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--dark); }
+  .card-body { padding: 20px; }
+
+  .btn {
+    font-size: 12px; padding: 7px 14px; border-radius: 7px;
+    border: 0.5px solid var(--rule); background: var(--white);
+    color: var(--dark); cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-weight: 500; transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--orange); color: var(--orange); }
+  .btn-primary { background: var(--orange); color: white; border-color: var(--orange); }
+  .btn-primary:hover { background: #e06d32; color: white; }
+  .btn-danger { color: #c0392b; border-color: #e0b0b0; }
+  .btn-danger:hover { background: #fdf0f0; }
+
+  .mekan-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px; border: 0.5px solid var(--rule); border-radius: var(--radius);
+    margin-bottom: 10px; background: var(--white); transition: border-color 0.15s;
+  }
+  .mekan-item:hover { border-color: var(--orange); }
+  .mekan-avatar {
+    width: 38px; height: 38px; border-radius: 8px;
+    background: #f47e4318; display: flex; align-items: center;
+    justify-content: center; font-size: 12px; font-weight: 600; color: var(--orange);
+    flex-shrink: 0;
+  }
+  .mekan-info { flex: 1; margin-left: 12px; }
+  .mekan-name { font-size: 14px; font-weight: 500; }
+  .mekan-sub  { font-size: 11px; color: var(--light); margin-top: 2px; }
+  .badge { font-size: 10px; padding: 3px 8px; border-radius: 20px; background: #e8f5ee; color: var(--success); }
+  .mekan-actions { display: flex; gap: 6px; }
+
+  .arsiv-row {
+    display: grid; grid-template-columns: 110px 1fr 1fr 80px;
+    gap: 8px; padding: 10px 0; border-bottom: 0.5px solid var(--rule);
+    font-size: 12px; align-items: center;
+  }
+  .arsiv-row:last-child { border-bottom: none; }
+  .arsiv-header { font-weight: 600; color: var(--light); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .arsiv-date { color: var(--light); }
+  .arsiv-main { font-weight: 500; }
+  .arsiv-sub  { color: var(--mid); font-size: 11px; }
+
+  /* Mekan düzenleme modal */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5); z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white); border-radius: var(--radius);
+    width: 90%; max-width: 620px; max-height: 85vh;
+    overflow-y: auto; box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+  }
+  .modal-header {
+    padding: 16px 20px; border-bottom: 0.5px solid var(--rule);
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; background: var(--white); z-index: 1;
+  }
+  .modal-title { font-size: 15px; font-weight: 600; }
+  .modal-close { font-size: 18px; cursor: pointer; color: var(--light); background: none; border: none; }
+  .modal-body { padding: 20px; }
+  .modal-footer { padding: 14px 20px; border-top: 0.5px solid var(--rule); display: flex; gap: 8px; justify-content: flex-end; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 11px; font-weight: 500; color: var(--mid); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; border: 0.5px solid var(--rule); border-radius: 7px;
+    padding: 8px 12px; font-family: 'DM Sans', sans-serif; font-size: 13px;
+    color: var(--dark); outline: none; transition: border-color 0.15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(244,126,67,0.1); }
+  .field textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--dark); color: white; padding: 10px 18px;
+    border-radius: 8px; font-size: 13px; z-index: 300;
+    display: none; animation: fadeup 0.2s ease;
+  }
+  @keyframes fadeup { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .empty { text-align: center; padding: 40px; color: var(--light); font-size: 13px; }
+
+  .section-hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-logo">SANAMEKAN</div>
+    <div class="topbar-sub">Admin Panel</div>
+  </div>
+  <div class="topbar-nav">
+    <a href="/" class="nav-btn">← Teklif Oluştur</a>
+    <button class="nav-btn active" onclick="">Admin</button>
+  </div>
+</div>
+
+<div class="layout">
+
+  <div class="sidebar">
+    <button class="sidebar-item active" onclick="showSection('mekanlar', this)">Mekanlar</button>
+    <button class="sidebar-item" onclick="showSection('arsiv', this)">Teklif Arşivi</button>
+  </div>
+
+  <div class="main">
+
+    <!-- MEKANLAR -->
+    <div id="section-mekanlar">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Mekanlar</span>
+          <button class="btn btn-primary" onclick="yeniMekanModal()">+ Yeni Mekan</button>
+        </div>
+        <div class="card-body" id="mekanlar-list">
+          {% for mid, m in mekanlar.items() %}
+          <div class="mekan-item" id="mekan-{{ mid }}">
+            <div class="mekan-avatar">{{ m.ad[:2].upper() }}</div>
+            <div class="mekan-info">
+              <div class="mekan-name">{{ m.ad }}</div>
+              <div class="mekan-sub">
+                {% if m.tip == 'menu' %}Menü bazlı · {{ m.menuler|length }} menü
+                {% elif m.tip == 'paket' %}Paket bazlı · {{ m.alanlar|length }} alan
+                {% else %}Kalem bazlı{% endif %}
+                · {{ m.adres }}
+              </div>
+            </div>
+            <div class="mekan-actions">
+              <span class="badge">Aktif</span>
+              <button class="btn" onclick="duzenleModal('{{ mid }}')">Düzenle</button>
+              <button class="btn btn-danger" onclick="mekanSil('{{ mid }}', '{{ m.ad }}')">Sil</button>
+            </div>
+          </div>
+          {% else %}
+          <div class="empty">Henüz mekan eklenmemiş.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- ARŞİV -->
+    <div id="section-arsiv" class="section-hidden">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Teklif Arşivi</span>
+          <span style="font-size:12px;color:var(--light)">Son {{ arsiv|length }} teklif</span>
+        </div>
+        <div class="card-body">
+          {% if arsiv %}
+          <div class="arsiv-row arsiv-header">
+            <span>Tarih</span><span>Müşteri / Firma</span><span>Mekan / Etkinlik</span><span>Kişi</span>
+          </div>
+          {% for a in arsiv %}
+          <div class="arsiv-row">
+            <span class="arsiv-date">{{ a.tarih }}</span>
+            <div>
+              <div class="arsiv-main">{{ a.musteri }}</div>
+              <div class="arsiv-sub">{{ a.firma }}</div>
+            </div>
+            <div>
+              <div class="arsiv-main">{{ a.mekan }}</div>
+              <div class="arsiv-sub">{{ a.etkinlik }}</div>
+            </div>
+            <span style="color:var(--mid)">{{ a.kisi }}</span>
+          </div>
+          {% endfor %}
+          {% else %}
+          <div class="empty">Henüz teklif üretilmemiş.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DÜZENLEME MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Mekan Düzenle</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <!-- JS ile doldurulur -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">İptal</button>
+      <button class="btn btn-primary" onclick="kaydet()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentMid = null;
+let isNew = false;
+
+function showSection(name, btn) {
+  document.querySelectorAll('[id^="section-"]').forEach(el => el.classList.add('section-hidden'));
+  document.getElementById('section-' + name).classList.remove('section-hidden');
+  document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2500);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+async function duzenleModal(mid) {
+  currentMid = mid;
+  isNew = false;
+  const res = await fetch(`/api/mekan/${mid}`);
+  const m   = await res.json();
+  document.getElementById('modal-title').textContent = m.ad + ' — Düzenle';
+  document.getElementById('modal-body').innerHTML = buildForm(m, mid);
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function yeniMekanModal() {
+  currentMid = null;
+  isNew = true;
+  document.getElementById('modal-title').textContent = 'Yeni Mekan Ekle';
+  document.getElementById('modal-body').innerHTML = buildForm({}, '');
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function buildForm(m, mid) {
+  return `
+    <div class="grid-2">
+      <div class="field"><label>Mekan ID (değiştirme)</label>
+        <input id="f-id" value="${mid}" ${mid ? 'readonly style="background:#f5f5f5"' : ''}></div>
+      <div class="field"><label>Mekan Adı</label>
+        <input id="f-ad" value="${m.ad || ''}"></div>
+    </div>
+    <div class="field"><label>Adres</label>
+      <input id="f-adres" value="${m.adres || ''}"></div>
+    <div class="field"><label>Tanıtım Metni</label>
+      <textarea id="f-tanitim">${m.tanitim || ''}</textarea></div>
+    <div class="field"><label>Fotoğraf Linki</label>
+      <input id="f-fotograf" value="${m.fotograf_link || ''}"></div>
+    <div class="field"><label>Teklif Tipi</label>
+      <select id="f-tip">
+        <option value="menu" ${m.tip==='menu'?'selected':''}>Menü bazlı (Feriye gibi)</option>
+        <option value="paket" ${m.tip==='paket'?'selected':''}>Paket bazlı (SHPY gibi)</option>
+        <option value="kalem" ${m.tip==='kalem'?'selected':''}>Kalem bazlı (Boho gibi)</option>
+      </select></div>
+    <div class="field"><label>Notlar (her satır ayrı madde)</label>
+      <textarea id="f-notlar" style="min-height:90px">${(m.notlar||[]).join('\n')}</textarea></div>
+    <div class="field"><label>Geçerlilik Süresi</label>
+      <input id="f-gecerlilik" value="${m.gecerlilik || 'Teklifimiz 7 gün süre ile geçerlidir.'}"></div>
+  `;
+}
+
+async function kaydet() {
+  const mid = document.getElementById('f-id').value.trim().toLowerCase().replace(/\s/g,'_');
+  if (!mid) { toast('ID boş olamaz'); return; }
+
+  const notlarRaw = document.getElementById('f-notlar').value;
+  const notlar = notlarRaw.split('\n').map(s=>s.trim()).filter(Boolean);
+
+  const data = {
+    id:           mid,
+    ad:           document.getElementById('f-ad').value,
+    adres:        document.getElementById('f-adres').value,
+    tanitim:      document.getElementById('f-tanitim').value,
+    fotograf_link:document.getElementById('f-fotograf').value,
+    tip:          document.getElementById('f-tip').value,
+    notlar,
+    gecerlilik:   document.getElementById('f-gecerlilik').value,
+  };
+
+  const url    = isNew ? '/api/mekan' : `/api/mekan/${mid}`;
+  const method = 'POST';
+  const res    = await fetch(url, { method, headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+  const json   = await res.json();
+
+  if (json.ok) {
+    toast('Kaydedildi ✓');
+    closeModal();
+    setTimeout(() => location.reload(), 800);
+  } else {
+    toast('Hata: ' + (json.error || 'bilinmiyor'));
+  }
+}
+
+async function mekanSil(mid, ad) {
+  if (!confirm(`"${ad}" silinsin mi?`)) return;
+  await fetch(`/api/mekan/${mid}`, { method: 'DELETE' });
+  document.getElementById(`mekan-${mid}`)?.remove();
+  toast('Silindi');
+}
+</script>
+</body>
+</html>
